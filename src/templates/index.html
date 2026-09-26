@@ -1,88 +1,1330 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI-Powered Student Notes Storage</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <title>CloudNotes | Student Cloud Storage</title>
+
+    <!-- Google Font -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Custom CSS -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
 </head>
-<body class="bg-light">
-    <div class="container py-5">
-        <h1 class="mb-4 text-center text-primary fw-bold">Cloud Notes Storage Dashboard</h1>
-        
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+
+
+<body>
+
+
+<div class="app-shell">
+
+
+    <!-- ================================================= -->
+    <!-- SIDEBAR -->
+    <!-- ================================================= -->
+
+    <aside class="sidebar">
+
+
+        <!-- LOGO -->
+
+        <div class="logo-area">
+
+            <div class="cloud-logo">
+
+                <div class="cloud-logo-shape">
+                    ☁
+                </div>
+
+            </div>
+
+            <div class="logo-text">
+
+                <div class="logo-name">
+                    CloudNotes
+                </div>
+
+                <div class="logo-subtitle">
+                    STUDENT CLOUD STORAGE
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- USER -->
+
+        <div class="user-card">
+
+            <div class="user-avatar">
+                N
+            </div>
+
+            <div class="user-info">
+
+                <!-- Replace these with your actual details -->
+                <div class="user-name">
+                    Student User
+                </div>
+
+                <div class="user-email">
+                    student@example.com
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- MAIN NAVIGATION -->
+
+        <div class="sidebar-section">
+
+            <div class="sidebar-section-title">
+                WORKSPACE
+            </div>
+
+
+            <!-- HOME -->
+
+            <a
+                href="/?view=home"
+                class="sidebar-link {% if current_view == 'home' %}active{% endif %}"
+            >
+
+                <span class="nav-icon">
+                    🏠
+                </span>
+
+                <span>
+                    Home
+                </span>
+
+            </a>
+
+
+            <!-- RECENT -->
+
+            <a
+                href="/?view=recent"
+                class="sidebar-link {% if current_view == 'recent' %}active{% endif %}"
+            >
+
+                <span class="nav-icon">
+                    🕘
+                </span>
+
+                <span>
+                    Recent Files
+                </span>
+
+            </a>
+
+
+            <!-- MY FILES -->
+
+            <a
+                href="/?view=files"
+                class="sidebar-link {% if current_view == 'files' %}active{% endif %}"
+            >
+
+                <span class="nav-icon">
+                    📁
+                </span>
+
+                <span>
+                    My Files
+                </span>
+
+            </a>
+
+        </div>
+
+
+        <!-- ACTIONS -->
+
+        <div class="sidebar-section action-section">
+
+            <div class="sidebar-section-title">
+                ACTIONS
+            </div>
+
+
+            <!-- UPLOAD -->
+
+            <button
+                type="button"
+                class="sidebar-action upload-action"
+                onclick="openUploadBox()"
+            >
+
+                <span>
+                    ⬆
+                </span>
+
+                <span>
+                    Upload File
+                </span>
+
+            </button>
+
+
+            <!-- SEARCH -->
+
+            <button
+                type="button"
+                class="sidebar-action search-action"
+                onclick="openSearchBox()"
+            >
+
+                <span>
+                    🔍
+                </span>
+
+                <span>
+                    Search
+                </span>
+
+            </button>
+
+
+            <!-- FILTER -->
+
+            <button
+                type="button"
+                class="sidebar-action filter-action"
+                onclick="openFilterBox()"
+            >
+
+                <span>
+                    ⧨
+                </span>
+
+                <span>
+                    Filter
+                </span>
+
+            </button>
+
+        </div>
+
+
+        <!-- STORAGE -->
+
+        <div class="sidebar-storage">
+
+            <div class="storage-heading">
+
+                <span>
+                    CLOUD STORAGE
+                </span>
+
+                <span>
+                    ACTIVE
+                </span>
+
+            </div>
+
+
+            <div class="storage-line">
+
+                <div class="storage-line-fill"></div>
+
+            </div>
+
+
+            <div class="storage-details">
+
+                <span>
+                    AWS S3
+                </span>
+
+                <span>
+                    Connected
+                </span>
+
+            </div>
+
+
+            <div class="storage-services">
+
+                S3 • DynamoDB • Lambda
+
+            </div>
+
+        </div>
+
+
+        <!-- LOGOUT / FOOTER -->
+
+        <div class="sidebar-footer">
+
+            <span>
+                ☁
+            </span>
+
+            CloudNotes
+
+        </div>
+
+
+    </aside>
+
+
+
+    <!-- ================================================= -->
+    <!-- MAIN AREA -->
+    <!-- ================================================= -->
+
+    <main class="main-area">
+
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+
+                <span>
+                    CloudNotes
+                </span>
+
+                <small>
+                    Your academic resources, securely stored in the cloud.
+                </small>
+
+            </div>
+
+
+            <div class="topbar-cloud">
+
+                ☁ AWS CLOUD STORAGE
+
+            </div>
+
+        </header>
+
+
+
+        <!-- CONTENT -->
+
+        <section class="page-content">
+
+
+            <!-- ================================================= -->
+            <!-- FLASH MESSAGES -->
+            <!-- ================================================= -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="flash-message {{ category }}">
+
+                            {{ message }}
+
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+
+
+            <!-- ================================================= -->
+            <!-- HOME -->
+            <!-- ================================================= -->
+
+            {% if current_view == 'home' %}
+
+
+            <div class="home-container">
+
+
+                <div class="home-intro">
+                  <div class="home-logo-both">
+
+                    <div class="home-logo">
+                        ☁
                     </div>
-                {% endfor %}
+
+                    <h1>
+                        CloudNotes
+                    </h1>
+                  </div>
+                    <p class="home-description">
+
+                        Cloud-based storage for students to securely
+                        store, manage, and access academic resources.
+
+                    </p>
+
+                </div>
+
+
+
+                <!-- AWS SERVICES -->
+
+                <div class="services-container">
+
+                    <div class="section-heading">
+
+                        <h2>
+                            AWS Services Used
+                        </h2>
+
+                        <p>
+                            Cloud technologies powering CloudNotes
+                        </p>
+
+                    </div>
+
+
+                    <div class="services-list">
+
+
+                        <!-- S3 -->
+
+                        <div class="service-card">
+
+                            <div class="service-icon s3">
+                                ☁
+                            </div>
+
+                            <div class="service-content">
+
+                                <h3>
+                                    Amazon S3
+                                </h3>
+
+                                <p>
+                                    Stores the actual academic files securely
+                                    in the cloud.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- DynamoDB -->
+
+                        <div class="service-card">
+
+                            <div class="service-icon dynamo">
+                                ▣
+                            </div>
+
+                            <div class="service-content">
+
+                                <h3>
+                                    Amazon DynamoDB
+                                </h3>
+
+                                <p>
+                                    Stores file metadata such as name, size,
+                                    category, and upload time.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Lambda -->
+
+                        <div class="service-card">
+
+                            <div class="service-icon lambda">
+                                ⚡
+                            </div>
+
+                            <div class="service-content">
+
+                                <h3>
+                                    AWS Lambda
+                                </h3>
+
+                                <p>
+                                    Automatically processes uploaded files
+                                    and detects their categories.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- IAM -->
+
+                        <div class="service-card">
+
+                            <div class="service-icon iam">
+                                🔐
+                            </div>
+
+                            <div class="service-content">
+
+                                <h3>
+                                    AWS IAM
+                                </h3>
+
+                                <p>
+                                    Provides controlled access and permissions
+                                    for the AWS resources used by the application.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+
+                <!-- HOW IT WORKS -->
+
+                <div class="how-it-works">
+
+                    <div class="section-heading">
+
+                        <h2>
+                            How CloudNotes Works
+                        </h2>
+
+                    </div>
+
+
+                    <div class="workflow">
+
+                        <div class="workflow-step">
+
+                            <div class="workflow-number">
+                                1
+                            </div>
+
+                            <strong>
+                                Upload
+                            </strong>
+
+                            <span>
+                                Select an academic file
+                            </span>
+
+                        </div>
+
+
+                        <div class="workflow-arrow">
+                            →
+                        </div>
+
+
+                        <div class="workflow-step">
+
+                            <div class="workflow-number">
+                                2
+                            </div>
+
+                            <strong>
+                                S3 Storage
+                            </strong>
+
+                            <span>
+                                File stored in AWS
+                            </span>
+
+                        </div>
+
+
+                        <div class="workflow-arrow">
+                            →
+                        </div>
+
+
+                        <div class="workflow-step">
+
+                            <div class="workflow-number">
+                                3
+                            </div>
+
+                            <strong>
+                                Lambda
+                            </strong>
+
+                            <span>
+                                Category detected
+                            </span>
+
+                        </div>
+
+
+                        <div class="workflow-arrow">
+                            →
+                        </div>
+
+
+                        <div class="workflow-step">
+
+                            <div class="workflow-number">
+                                4
+                            </div>
+
+                            <strong>
+                                DynamoDB
+                            </strong>
+
+                            <span>
+                                Metadata stored
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
             {% endif %}
-        {% endwith %}
 
-        <div class="row g-4 mb-5">
-            <div class="col-md-6">
-                <div class="card p-4 shadow-sm">
-                    <h4 class="card-title mb-3">Upload Academic Resources</h4>
-                    <form action="/upload" method="POST" enctype="multipart/form-data">
-                        <div class="input-group">
-                            <input type="file" name="file" class="form-control" required>
-                            <button class="btn btn-primary" type="submit">Upload File</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card p-4 shadow-sm">
-                    <h4 class="card-title mb-3">Search Library</h4>
-                    <form action="/" method="GET">
-                        <div class="input-group">
-                            <input type="text" name="search" class="form-control" placeholder="Search notes by name..." value="{{ query }}">
-                            <button class="btn btn-secondary" type="submit">Search</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
 
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h3 class="card-title mb-4 text-secondary">Stored Academic Notes</h3>
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-dark">
+
+            <!-- ================================================= -->
+            <!-- RECENT FILES -->
+            <!-- ================================================= -->
+
+            {% if current_view == 'recent' %}
+
+
+            <div class="content-header">
+
+                <div>
+
+                    <h1>
+                        Recent Files
+                    </h1>
+
+                    <p>
+                        Your latest uploaded academic resources.
+                    </p>
+
+                </div>
+
+                <div class="file-count">
+                    {{ files|length }} recent files
+                </div>
+
+            </div>
+
+
+            <div class="files-card">
+
+                {% if files %}
+
+                <div class="files-table-wrapper">
+
+                    <table class="files-table">
+
+                        <thead>
+
                             <tr>
-                                <th>Document Name</th>
-                                <th>File Size (KB)</th>
-                                <th>Upload Timestamp</th>
-                                <th class="text-end">Actions</th>
+
+                                <th>
+                                    FILE
+                                </th>
+
+                                <th>
+                                    CATEGORY
+                                </th>
+
+                                <th>
+                                    SIZE
+                                </th>
+
+                                <th>
+                                    UPLOADED
+                                </th>
+
+                                <th>
+                                    STORAGE
+                                </th>
+
+                                <th>
+                                    ACTIONS
+                                </th>
+
                             </tr>
+
                         </thead>
+
+
                         <tbody>
+
                             {% for file in files %}
-                            <tr>
-                                <td class="fw-semibold text-dark">{{ file.key }}</td>
-                                <td>{{ file.size }} KB</td>
-                                <td>{{ file.last_modified }}</td>
-                                <td class="text-end">
-                                    <a href="/download/{{ file.key }}" class="btn btn-success btn-sm me-2" target="_blank">Download</a>
-                                    <form action="/delete/{{ file.key }}" method="POST" class="d-inline">
-                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Confirm deletion?')">Delete</button>
-                                    </form>
-                                </td>
-                            </tr>
-                            {% else %}
-                            <tr>
-                                <td colspan="4" class="text-center py-4 text-muted">No academic resources found. Try uploading one!</td>
-                            </tr>
+
+                            {% include 'file_row.html' %}
+
                             {% endfor %}
+
                         </tbody>
+
                     </table>
+
                 </div>
+
+                {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        🕘
+                    </div>
+
+                    <h2>
+                        No recent files
+                    </h2>
+
+                    <p>
+                        Upload a file to see it here.
+                    </p>
+
+                </div>
+
+                {% endif %}
+
             </div>
+
+
+            {% endif %}
+
+
+
+            <!-- ================================================= -->
+            <!-- MY FILES -->
+            <!-- ================================================= -->
+
+            {% if current_view == 'files' %}
+
+
+            <div class="content-header">
+
+                <div>
+
+                    <h1>
+                        My Files
+                    </h1>
+
+                    <p>
+                        Manage all your academic resources.
+                    </p>
+
+                </div>
+
+                <div class="file-count">
+                    {{ files|length }} files
+                </div>
+
+            </div>
+
+
+
+            <!-- CATEGORY CARDS -->
+
+            <div class="category-grid">
+
+
+                <a
+                    href="/?view=files"
+                    class="category-card all-category"
+                >
+
+                    <div class="category-card-icon">
+                        📁
+                    </div>
+
+                    <div>
+
+                        <span>
+                            All Files
+                        </span>
+
+                        <strong>
+                            {{ stats.total }}
+                        </strong>
+
+                    </div>
+
+                </a>
+
+
+                <a
+                    href="/?view=files&category=PDF%20Document"
+                    class="category-card pdf-category"
+                >
+
+                    <div class="category-card-icon">
+                        📕
+                    </div>
+
+                    <div>
+
+                        <span>
+                            PDF
+                        </span>
+
+                        <strong>
+                            {{ stats.pdf }}
+                        </strong>
+
+                    </div>
+
+                </a>
+
+
+                <a
+                    href="/?view=files&category=Word%20Document"
+                    class="category-card doc-category"
+                >
+
+                    <div class="category-card-icon">
+                        📝
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Documents
+                        </span>
+
+                        <strong>
+                            {{ stats.documents }}
+                        </strong>
+
+                    </div>
+
+                </a>
+
+
+                <a
+                    href="/?view=files&category=Image"
+                    class="category-card image-category"
+                >
+
+                    <div class="category-card-icon">
+                        🖼
+                    </div>
+
+                    <div>
+
+                        <span>
+                            Images
+                        </span>
+
+                        <strong>
+                            {{ stats.images }}
+                        </strong>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+
+            <!-- FILE TABLE -->
+
+            <div class="files-card">
+
+                <div class="files-card-header">
+
+                    <div>
+
+                        <h2>
+                            All Academic Resources
+                        </h2>
+
+                        {% if category_filter %}
+
+                        <span>
+                            Showing: {{ category_filter }}
+                        </span>
+
+                        {% else %}
+
+                        <span>
+                            All uploaded files
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="cloud-connected">
+
+                        <span></span>
+
+                        AWS Connected
+
+                    </div>
+
+                </div>
+
+
+                {% if files %}
+
+                <div class="files-table-wrapper">
+
+                    <table class="files-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    FILE
+                                </th>
+
+                                <th>
+                                    CATEGORY
+                                </th>
+
+                                <th>
+                                    SIZE
+                                </th>
+
+                                <th>
+                                    UPLOADED
+                                </th>
+
+                                <th>
+                                    STORAGE
+                                </th>
+
+                                <th>
+                                    ACTIONS
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for file in files %}
+
+                            {% include 'file_row.html' %}
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        📂
+                    </div>
+
+                    <h2>
+                        No files found
+                    </h2>
+
+                    <p>
+                        Upload your first academic resource.
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            {% endif %}
+
+
+
+            <!-- ================================================= -->
+            <!-- FOOTER -->
+            <!-- ================================================= -->
+
+            <footer class="page-footer">
+
+                <span>
+                    ☁ CloudNotes
+                </span>
+
+                <span>
+                    AWS S3 • DynamoDB • Lambda • IAM
+                </span>
+
+            </footer>
+
+
+        </section>
+
+    </main>
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- UPLOAD MODAL -->
+<!-- ================================================= -->
+
+<div
+    class="modal-overlay"
+    id="uploadBox"
+    onclick="closeOnOverlay(event, 'uploadBox')"
+>
+
+    <div class="modal-box">
+
+        <button
+            class="modal-close"
+            onclick="closeModal('uploadBox')"
+        >
+            ×
+        </button>
+
+
+        <div class="modal-icon upload-modal-icon">
+            ⬆
         </div>
+
+        <h2>
+            Upload Academic Resource
+        </h2>
+
+        <p>
+            Select a file to store securely in AWS S3.
+        </p>
+
+
+        <form
+            action="/upload"
+            method="POST"
+            enctype="multipart/form-data"
+        >
+
+            <label class="file-select-box">
+
+                <span class="file-select-icon">
+                    📁
+                </span>
+
+                <span>
+                    Choose a file
+                </span>
+
+                <small>
+                    PDF, DOCX, PPTX, images and more
+                </small>
+
+                <input
+                    type="file"
+                    name="file"
+                    required
+                    onchange="showSelectedFile(this)"
+                >
+
+            </label>
+
+
+            <div
+                class="selected-file"
+                id="selectedFile"
+            ></div>
+
+
+            <button
+                type="submit"
+                class="modal-primary-button"
+            >
+                ⬆ Upload File
+            </button>
+
+        </form>
+
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- SEARCH MODAL -->
+<!-- ================================================= -->
+
+<div
+    class="modal-overlay"
+    id="searchBox"
+    onclick="closeOnOverlay(event, 'searchBox')"
+>
+
+    <div class="modal-box small-modal">
+
+        <button
+            class="modal-close"
+            onclick="closeModal('searchBox')"
+        >
+            ×
+        </button>
+
+
+        <div class="modal-icon search-modal-icon">
+            🔍
+        </div>
+
+        <h2>
+            Search Files
+        </h2>
+
+        <p>
+            Search your academic resources by filename.
+        </p>
+
+
+        <form action="/" method="GET">
+
+            <input
+                type="hidden"
+                name="view"
+                value="files"
+            >
+
+
+            <div class="modal-input-wrapper">
+
+                <span>
+                    🔍
+                </span>
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Example: DBMS notes..."
+                    autofocus
+                    required
+                >
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="modal-primary-button"
+            >
+                🔍 Search
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- FILTER MODAL -->
+<!-- ================================================= -->
+
+<div
+    class="modal-overlay"
+    id="filterBox"
+    onclick="closeOnOverlay(event, 'filterBox')"
+>
+
+    <div class="modal-box small-modal">
+
+        <button
+            class="modal-close"
+            onclick="closeModal('filterBox')"
+        >
+            ×
+        </button>
+
+
+        <div class="modal-icon filter-modal-icon">
+            ⧨
+        </div>
+
+        <h2>
+            Filter Files
+        </h2>
+
+        <p>
+            Choose a document category.
+        </p>
+
+
+        <form action="/" method="GET">
+
+            <input
+                type="hidden"
+                name="view"
+                value="files"
+            >
+
+
+            <select
+                name="category"
+                class="modal-select"
+            >
+
+                <option value="">
+                    All Files
+                </option>
+
+                {% for category in categories %}
+
+                <option value="{{ category }}">
+                    {{ category }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <button
+                type="submit"
+                class="modal-primary-button"
+            >
+                ⧨ Apply Filter
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- JAVASCRIPT -->
+<!-- ================================================= -->
+
+<script>
+
+
+function openModal(id) {
+
+    document
+        .getElementById(id)
+        .classList.add("show");
+
+}
+
+
+function closeModal(id) {
+
+    document
+        .getElementById(id)
+        .classList.remove("show");
+
+}
+
+
+function closeOnOverlay(event, id) {
+
+    if (event.target.id === id) {
+
+        closeModal(id);
+
+    }
+
+}
+
+
+function openUploadBox() {
+
+    openModal("uploadBox");
+
+}
+
+
+function openSearchBox() {
+
+    openModal("searchBox");
+
+}
+
+
+function openFilterBox() {
+
+    openModal("filterBox");
+
+}
+
+
+function showSelectedFile(input) {
+
+    const output =
+        document.getElementById("selectedFile");
+
+
+    if (input.files.length > 0) {
+
+        output.innerHTML =
+            "Selected: <strong>" +
+            input.files[0].name +
+            "</strong>";
+
+    }
+
+}
+
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Escape") {
+
+            closeModal("uploadBox");
+            closeModal("searchBox");
+            closeModal("filterBox");
+
+        }
+
+    }
+);
+
+
+</script>
+
+
 </body>
+
 </html>

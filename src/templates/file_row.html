@@ -1,0 +1,185 @@
+<tr>
+
+    <!-- FILE -->
+
+    <td>
+
+        <div class="file-cell">
+
+
+            <div class="file-icon
+                {% if file.category == 'PDF Document' %}
+                    pdf
+                {% elif file.category == 'Word Document' %}
+                    doc
+                {% elif file.category == 'Image' %}
+                    image
+                {% elif file.category == 'PowerPoint Presentation' %}
+                    ppt
+                {% elif file.category == 'Excel Spreadsheet' %}
+                    excel
+                {% else %}
+                    other
+                {% endif %}
+            ">
+
+                {% if file.category == 'PDF Document' %}
+                    PDF
+                {% elif file.category == 'Word Document' %}
+                    DOC
+                {% elif file.category == 'Image' %}
+                    IMG
+                {% elif file.category == 'PowerPoint Presentation' %}
+                    PPT
+                {% elif file.category == 'Excel Spreadsheet' %}
+                    XLS
+                {% else %}
+                    FILE
+                {% endif %}
+
+            </div>
+
+
+            <div class="file-info">
+
+                <div class="file-name">
+                    {{ file.key }}
+                </div>
+
+                <div class="file-description">
+                    Academic Resource
+                </div>
+
+            </div>
+
+        </div>
+
+    </td>
+
+
+    <!-- CATEGORY -->
+
+    <td>
+
+        {% if file.category is defined %}
+
+        <span class="category-badge">
+
+            {{ file.category }}
+
+        </span>
+
+        {% else %}
+
+        <span class="category-badge processing">
+            Processing...
+        </span>
+
+        {% endif %}
+
+    </td>
+
+
+    <!-- SIZE -->
+
+    <td>
+
+        {% if file.file_size is defined %}
+
+            {{ "%.2f"|format(file.file_size / 1024) }} KB
+
+        {% else %}
+
+            {{ file.size }} KB
+
+        {% endif %}
+
+    </td>
+
+
+    <!-- DATE -->
+
+    <td>
+
+        <span class="date-value">
+
+            {% if file.uploaded_at is defined %}
+
+                {{ file.uploaded_at }}
+
+            {% else %}
+
+                {{ file.last_modified }}
+
+            {% endif %}
+
+        </span>
+
+    </td>
+
+
+    <!-- STORAGE -->
+
+    <td>
+
+        {% if file.note_id is defined %}
+
+        <span class="storage-badge">
+
+            <span class="green-dot"></span>
+
+            S3 + DynamoDB
+
+        </span>
+
+        {% else %}
+
+        <span class="storage-badge s3-only">
+
+            S3
+
+        </span>
+
+        {% endif %}
+
+    </td>
+
+
+    <!-- ACTIONS -->
+
+    <td>
+
+        <div class="file-actions">
+
+
+            <a
+                href="/download/{{ file.key }}"
+                target="_blank"
+                class="download-btn"
+            >
+                ↓ Download
+            </a>
+
+
+            <form
+                action="/delete/{{ file.key }}"
+                method="POST"
+                class="delete-form"
+            >
+
+                <button
+                    type="submit"
+                    class="delete-btn"
+                    onclick="return confirm('Are you sure you want to delete this file?')"
+                >
+                    🗑 Delete
+                </button>
+
+            </form>
+
+
+        </div>
+
+    </td>
+
+</tr>
