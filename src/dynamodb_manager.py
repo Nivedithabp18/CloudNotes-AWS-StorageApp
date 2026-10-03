@@ -17,14 +17,15 @@ class DynamoDBManager:
 
         self.table = self.dynamodb.Table(Config.AWS_DYNAMODB_TABLE)
 
-    def add_note(self, note_id, filename, file_size, uploaded_at):
+    def add_note(self, note_id, filename, file_size, uploaded_at, category):
         try:
             self.table.put_item(
                 Item={
                     "note_id": note_id,
                     "filename": filename,
                     "file_size": file_size,
-                    "uploaded_at": uploaded_at
+                    "uploaded_at": uploaded_at,
+                    "category": category
                 }
             )
             return True

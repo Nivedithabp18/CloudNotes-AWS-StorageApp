@@ -67,6 +67,20 @@ class S3Manager:
             print(f"Presigned URL Error: {e}")
             return None
 
+    def get_file_bytes(self, filename: str):
+        """Downloads a file from S3 as bytes for AI processing."""
+        try:
+            response = self.s3_client.get_object(
+                 Bucket=self.bucket_name,
+                 Key=filename
+             )
+
+            return response["Body"].read()
+
+        except ClientError as e:
+            print(f"S3 Download Error: {e}")
+            return None
+        
     def delete_file(self, filename: str) -> bool:
         """Removes a file object from the S3 bucket."""
         try:

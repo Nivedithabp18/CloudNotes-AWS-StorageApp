@@ -1,185 +1,230 @@
-<tr>
-
-    <!-- FILE -->
-
-    <td>
-
-        <div class="file-cell">
+<div class="file-item">
 
 
-            <div class="file-icon
-                {% if file.category == 'PDF Document' %}
-                    pdf
-                {% elif file.category == 'Word Document' %}
-                    doc
-                {% elif file.category == 'Image' %}
-                    image
-                {% elif file.category == 'PowerPoint Presentation' %}
-                    ppt
-                {% elif file.category == 'Excel Spreadsheet' %}
-                    excel
+    <!-- FILE TYPE -->
+
+    <div class="file-type-icon
+        {% if file.category == 'PDF Document' %}
+            pdf
+        {% elif file.category == 'Word Document' %}
+            doc
+        {% elif file.category == 'Image' %}
+            image
+        {% elif file.category == 'PowerPoint Presentation' %}
+            ppt
+        {% elif file.category == 'Excel Spreadsheet' %}
+            excel
+        {% else %}
+            other
+        {% endif %}
+    ">
+
+        {% if file.category == 'PDF Document' %}
+
+            PDF
+
+        {% elif file.category == 'Word Document' %}
+
+            DOC
+
+        {% elif file.category == 'Image' %}
+
+            IMG
+
+        {% elif file.category == 'PowerPoint Presentation' %}
+
+            PPT
+
+        {% elif file.category == 'Excel Spreadsheet' %}
+
+            XLS
+
+        {% else %}
+
+            FILE
+
+        {% endif %}
+
+    </div>
+
+
+
+    <!-- FILE INFORMATION -->
+
+    <div class="file-main-info">
+
+        <div class="file-name">
+            {{ file.key }}
+        </div>
+
+
+        <div class="file-meta">
+
+            <span>
+
+                {% if file.category is defined %}
+
+                    {{ file.category }}
+
                 {% else %}
-                    other
-                {% endif %}
-            ">
 
-                {% if file.category == 'PDF Document' %}
-                    PDF
-                {% elif file.category == 'Word Document' %}
-                    DOC
-                {% elif file.category == 'Image' %}
-                    IMG
-                {% elif file.category == 'PowerPoint Presentation' %}
-                    PPT
-                {% elif file.category == 'Excel Spreadsheet' %}
-                    XLS
-                {% else %}
-                    FILE
-                {% endif %}
-
-            </div>
-
-
-            <div class="file-info">
-
-                <div class="file-name">
-                    {{ file.key }}
-                </div>
-
-                <div class="file-description">
                     Academic Resource
-                </div>
 
-            </div>
+                {% endif %}
+
+            </span>
+
+
+            <span class="meta-separator">
+                •
+            </span>
+
+
+            <span>
+
+                {% if file.file_size is defined %}
+
+                    {{ "%.2f"|format(file.file_size / 1024) }} KB
+
+                {% else %}
+
+                    {{ file.size }} KB
+
+                {% endif %}
+
+            </span>
+
+
+            <span class="meta-separator">
+                •
+            </span>
+
+
+            <span>
+
+                {% if file.uploaded_at is defined %}
+
+                    {{ file.uploaded_at }}
+
+                {% else %}
+
+                    {{ file.last_modified }}
+
+                {% endif %}
+
+            </span>
 
         </div>
 
-    </td>
+    </div>
 
 
-    <!-- CATEGORY -->
 
-    <td>
+    <!-- FILE ACTIONS -->
 
-        {% if file.category is defined %}
-
-        <span class="category-badge">
-
-            {{ file.category }}
-
-        </span>
-
-        {% else %}
-
-        <span class="category-badge processing">
-            Processing...
-        </span>
-
-        {% endif %}
-
-    </td>
+    <div class="file-item-actions">
 
 
-    <!-- SIZE -->
+        <!-- BOOKMARK -->
 
-    <td>
+        <button
+            type="button"
+            class="icon-action bookmark-button"
+            title="Bookmark"
+            onclick="toggleBookmark(this)"
+        >
 
-        {% if file.file_size is defined %}
+            ☆
 
-            {{ "%.2f"|format(file.file_size / 1024) }} KB
-
-        {% else %}
-
-            {{ file.size }} KB
-
-        {% endif %}
-
-    </td>
+        </button>
 
 
-    <!-- DATE -->
 
-    <td>
+        <!-- ASK AI -->
 
-        <span class="date-value">
-
-            {% if file.uploaded_at is defined %}
-
-                {{ file.uploaded_at }}
-
-            {% else %}
-
-                {{ file.last_modified }}
-
-            {% endif %}
-
-        </span>
-
-    </td>
-
-
-    <!-- STORAGE -->
-
-    <td>
-
-        {% if file.note_id is defined %}
-
-        <span class="storage-badge">
-
-            <span class="green-dot"></span>
-
-            S3 + DynamoDB
-
-        </span>
-
-        {% else %}
-
-        <span class="storage-badge s3-only">
-
-            S3
-
-        </span>
-
-        {% endif %}
-
-    </td>
-
-
-    <!-- ACTIONS -->
-
-    <td>
-
-        <div class="file-actions">
-
+        {% if file.category == 'PDF Document' %}
 
             <a
-                href="/download/{{ file.key }}"
-                target="_blank"
-                class="download-btn"
+                href="{{ url_for('ask_notes', filename=file.key) }}"
+                class="ask-ai-small"
             >
-                ↓ Download
+
+                ✦ Ask AI
+
             </a>
 
+        {% endif %}
 
-            <form
-                action="/delete/{{ file.key }}"
-                method="POST"
-                class="delete-form"
+
+
+        <!-- DOWNLOAD -->
+
+        <a
+            href="{{ url_for('download', filename=file.key) }}"
+            target="_blank"
+            class="file-action download-action"
+            title="Download"
+        >
+
+            ↓
+
+            <span>
+                Download
+            </span>
+
+        </a>
+
+
+
+        <!-- DELETE -->
+
+        <form
+            action="{{ url_for('delete', filename=file.key) }}"
+            method="POST"
+            class="delete-form"
+        >
+
+            <button
+                type="submit"
+                class="icon-action delete-action"
+                title="Delete"
+                onclick="return confirm('Are you sure you want to delete this file?')"
             >
 
-                <button
-                    type="submit"
-                    class="delete-btn"
-                    onclick="return confirm('Are you sure you want to delete this file?')"
-                >
-                    🗑 Delete
-                </button>
+                🗑
 
-            </form>
+            </button>
+
+        </form>
 
 
-        </div>
+    </div>
 
-    </td>
 
-</tr>
+</div>
+
+
+
+<script>
+
+function toggleBookmark(button) {
+
+    if (
+        button.classList.contains("bookmarked")
+    ) {
+
+        button.classList.remove("bookmarked");
+
+        button.innerHTML = "☆";
+
+    } else {
+
+        button.classList.add("bookmarked");
+
+        button.innerHTML = "★";
+
+    }
+
+}
+
+</script>

@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from src.config import Config
 from src.s3_manager import S3Manager
+from src.ai_manager import AIManager
 from src.dynamodb_manager import DynamoDBManager
 from werkzeug.utils import secure_filename
 from datetime import datetime
@@ -8,8 +9,10 @@ import uuid
 
 app = Flask(__name__)
 app.config.from_object(Config)
+
 s3 = S3Manager()
 db = DynamoDBManager()
+ai = AIManager()
 
 @app.route('/', methods=['GET'])
 def index():
@@ -214,7 +217,10 @@ def upload():
     filename = secure_filename(
         file.filename
     )
-
+    resource_category = request.form.get(
+    "resource_category",
+    "Other"
+    ).strip()
 
     # Get file size
 
@@ -240,17 +246,13 @@ def upload():
         # Save metadata
 
         db.add_note(
-
             note_id=note_id,
-
             filename=filename,
-
             file_size=file_size,
-
             uploaded_at=datetime.now().strftime(
                 "%Y-%m-%d %H:%M:%S"
-            )
-
+            ),
+            category=resource_category
         )
 
 
@@ -276,6 +278,7 @@ def upload():
         )
     )
 
+
 @app.route('/download/<path:filename>')
 def download(filename):
     url = s3.get_download_url(filename)
@@ -283,6 +286,7 @@ def download(filename):
         return redirect(url)
     flash("Failed to generate secure download link.", "danger")
     return redirect(url_for('index'))
+
 
 @app.route('/delete/<path:filename>', methods=['POST'])
 def delete(filename):
@@ -330,6 +334,85 @@ def delete(filename):
             view='files'
         )
     )
+
+@app.route('/ask/<path:filename>', methods=['GET', 'POST'])
+def ask_notes(filename):
+
+    if request.method == 'GET':
+        return f"""
+        <h2>Ask My Notes</h2>
+
+        <p>Document: <strong>{filename}</strong></p>
+
+        <form method="POST">
+
+            <input
+                type="text"
+                name="question"
+                placeholder="Ask something about this document"
+                required
+            >
+
+            <button type="submit">
+                Ask AI
+            </button>
+
+        </form>
+        """
+
+    question = request.form.get(
+        "question",
+        ""
+    ).strip()
+
+    if not question:
+        return "Please enter a question."
+
+    print("\nAI is processing your question...\n")
+
+    file_bytes = s3.get_file_bytes(
+        filename
+    )
+
+    if not file_bytes:
+
+        return (
+            "<h3>Unable to read the document "
+            "from S3.</h3>"
+        )
+
+    answer = ai.ask_question(
+        file_bytes,
+        question
+    )
+
+    return f"""
+    <h2>Ask My Notes</h2>
+
+    <p>
+        <strong>Document:</strong>
+        {filename}
+    </p>
+
+    <p>
+        <strong>Question:</strong>
+        {question}
+    </p>
+
+    <hr>
+
+    <h3>AI Answer</h3>
+
+    <p>
+        {answer.replace(chr(10), '<br>')}
+    </p>
+
+    <hr>
+
+    <a href="/ask/{filename}">
+        Ask another question
+    </a>
+    """
 
 if __name__ == "__main__":
     app.run(debug=True)
